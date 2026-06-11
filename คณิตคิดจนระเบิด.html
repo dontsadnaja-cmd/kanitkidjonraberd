@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คณิตคิดจนระเบิด</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #FF4500;
+    --gold: #FFB800;
+    --dark: #0a0a0a;
+    --card-dark: #111318;
+    --ember: #FF6B00;
+    --smoke: #1a1a2e;
+    --white: #F0EAD6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    font-family: 'Kanit', sans-serif;
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ===== BG TEXTURE ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(255,69,0,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,184,0,0.06) 0%, transparent 50%),
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,0.005) 40px, rgba(255,255,255,0.005) 80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== HEADER ===== */
+  .site-header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 32px 20px 16px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+  }
+
+  .logo-img { width: 260px; max-width: 80vw; filter: drop-shadow(0 0 20px rgba(255,100,0,0.6)); }
+
+  /* ===== HOME GRID ===== */
+  #home { justify-content: flex-start; }
+  .home-grid {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px 24px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .card-btn {
+    position: relative;
+    border: none;
+    border-radius: 16px;
+    padding: 28px 20px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    background: linear-gradient(145deg, #1c1c2e, #0f0f1a);
+    border: 2px solid rgba(255,100,0,0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    min-height: 200px;
+    justify-content: center;
+  }
+
+  .card-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--fire), var(--gold));
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 0;
+  }
+
+  .card-btn:hover::before { opacity: 0.12; }
+  .card-btn:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(255,69,0,0.5), 0 0 0 2px var(--fire);
+    border-color: var(--fire);
+  }
+  .card-btn:active { transform: translateY(-2px) scale(0.99); }
+
+  .card-btn > * { position: relative; z-index: 1; }
+
+  .card-icon { font-size: 52px; filter: drop-shadow(0 0 8px rgba(255,150,0,0.8)); }
+  .card-title {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1.3;
+    text-shadow: 0 0 10px rgba(255,184,0,0.5);
+  }
+  .card-sub {
+    font-size: 13px;
+    color: rgba(240,234,214,0.6);
+    font-weight: 400;
+  }
+
+  /* Glow corners */
+  .card-btn::after {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--fire) 0%, transparent 40%, transparent 60%, var(--gold) 100%);
+    opacity: 0.2;
+    z-index: -1;
+  }
+
+  /* ===== BACK BUTTON ===== */
+  .back-btn {
+    position: relative;
+    z-index: 10;
+    background: rgba(255,69,0,0.15);
+    border: 2px solid rgba(255,69,0,0.5);
+    color: var(--white);
+    font-family: 'Kanit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    margin: 0 0 8px 20px;
+    width: fit-content;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .back-btn:hover { background: rgba(255,69,0,0.4); border-color: var(--fire); }
+
+  /* ===== PAGE TITLE ===== */
+  .page-title {
+    position: relative;
+    z-index: 5;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold);
+    text-align: center;
+    text-shadow: 0 0 20px rgba(255,184,0,0.6), 2px 2px 0 rgba(0,0,0,0.8);
+    padding: 0 20px 20px;
+  }
+
+  .page-content {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 40px;
+  }
+
+  /* ===== SLOT PAGE ===== */
+  .slot-machine {
+    background: linear-gradient(145deg, #1a0a00, #2d1200);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 30px 24px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 0 40px rgba(255,100,0,0.4), inset 0 0 30px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .slot-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .slot-reels {
+    display: flex;
+    gap: 10px;
+    background: #000;
+    border: 3px solid var(--ember);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: inset 0 0 20px rgba(255,69,0,0.3), 0 0 15px rgba(255,100,0,0.5);
+  }
+
+  .reel {
+    width: 80px;
+    height: 100px;
+    background: linear-gradient(180deg, #111 0%, #1a0800 50%, #111 100%);
+    border-radius: 8px;
+    border: 2px solid rgba(255,100,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .reel-inner {
+    font-size: 62px;
+    font-weight: 900;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold);
+    text-shadow: 0 0 15px rgba(255,184,0,0.8), 2px 2px 4px rgba(0,0,0,0.8);
+    transition: all 0.1s;
+    line-height: 1;
+  }
+
+  .reel.spinning .reel-inner {
+    animation: spinBlur 0.1s infinite;
+    color: var(--fire);
+  }
+
+  @keyframes spinBlur {
+    0% { transform: translateY(-5px); opacity: 0.7; }
+    50% { transform: translateY(5px); opacity: 1; }
+    100% { transform: translateY(-5px); opacity: 0.7; }
+  }
+
+  .slot-divider {
+    width: 2px;
+    height: 80px;
+    background: linear-gradient(180deg, transparent, var(--ember), transparent);
+  }
+
+  .fire-btn {
+    background: linear-gradient(135deg, #cc3300, #ff6600, #ffaa00);
+    border: none;
+    color: #fff;
+    font-family: 'Kanit', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 14px 48px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,69,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.2s;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  }
+  .fire-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(255,69,0,0.8); }
+  .fire-btn:active { transform: scale(0.97); }
+  .fire-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .result-display {
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(240,234,214,0.8);
+    min-height: 24px;
+  }
+  .result-display.show { color: var(--gold); }
+
+  /* ===== WHEEL PAGE ===== */
+  .wheel-container {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 10px auto 20px;
+  }
+
+  #wheel-canvas {
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(255,100,0,0.5), 0 0 80px rgba(255,69,0,0.2);
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 30px solid var(--gold);
+    filter: drop-shadow(0 0 8px rgba(255,184,0,0.8));
+    z-index: 10;
+  }
+
+  .wheel-result {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    text-align: center;
+    min-height: 36px;
+    text-shadow: 0 0 15px rgba(255,184,0,0.6);
+  }
+
+  /* ===== TIMER PAGE ===== */
+  .timer-options {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .timer-opt {
+    background: rgba(255,69,0,0.1);
+    border: 2px solid rgba(255,69,0,0.4);
+    color: var(--white);
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 10px 22px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .timer-opt:hover, .timer-opt.selected {
+    background: rgba(255,69,0,0.4);
+    border-color: var(--fire);
+    color: var(--gold);
+  }
+
+  .bomb-timer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bomb-emoji { font-size: 72px; filter: drop-shadow(0 0 15px rgba(255,69,0,0.8)); animation: bombPulse 1s ease-in-out infinite; }
+
+  @keyframes bombPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .timer-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(255,184,0,0.8), 0 0 60px rgba(255,69,0,0.4);
+    line-height: 1;
+    letter-spacing: 4px;
+  }
+
+  .timer-display.danger {
+    color: var(--fire);
+    animation: dangerFlash 0.5s ease-in-out infinite;
+    text-shadow: 0 0 30px rgba(255,69,0,1);
+  }
+
+  @keyframes dangerFlash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .timer-btns {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .timer-ctrl {
+    background: transparent;
+    border: 2px solid rgba(255,100,0,0.5);
+    color: var(--white);
+    font-family: 'Kanit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 10px 28px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .timer-ctrl:hover { background: rgba(255,69,0,0.3); border-color: var(--fire); }
+  .timer-ctrl.go { background: linear-gradient(135deg, #cc3300, #ff6600); border-color: transparent; }
+  .timer-ctrl.go:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(255,69,0,0.5); }
+
+  /* explode screen */
+  .explode-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,50,0,0.95);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    animation: explodeFade 0.3s;
+  }
+  .explode-overlay.show { display: flex; }
+  @keyframes explodeFade {
+    0% { opacity: 0; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .explode-emoji { font-size: 120px; animation: shake 0.3s infinite; }
+  @keyframes shake {
+    0%, 100% { transform: rotate(-5deg) scale(1.1); }
+    50% { transform: rotate(5deg) scale(0.9); }
+  }
+  .explode-text { font-size: 42px; font-weight: 900; color: #fff; text-shadow: 3px 3px 0 #000; text-align: center; }
+
+  /* ===== QUIZ PAGE ===== */
+  .quiz-box {
+    background: linear-gradient(145deg, #0f0f1e, #1a0a00);
+    border: 2px solid rgba(255,100,0,0.4);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 0 30px rgba(255,69,0,0.2);
+  }
+
+  .quiz-level {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .level-btn {
+    background: rgba(255,69,0,0.1);
+    border: 2px solid rgba(255,69,0,0.3);
+    color: var(--white);
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .level-btn.active, .level-btn:hover {
+    background: rgba(255,184,0,0.2);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .quiz-question {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    text-align: center;
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 20px 16px;
+    margin-bottom: 20px;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.5;
+    border: 1px solid rgba(255,100,0,0.2);
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .quiz-opt {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.15);
+    color: var(--white);
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .quiz-opt:hover { background: rgba(255,100,0,0.2); border-color: var(--fire); color: var(--gold); }
+  .quiz-opt.correct { background: rgba(0,200,80,0.3); border-color: #00c850; color: #00ff6a; pointer-events: none; }
+  .quiz-opt.wrong { background: rgba(255,0,0,0.3); border-color: #ff0000; color: #ff6060; pointer-events: none; }
+  .quiz-opt:disabled { pointer-events: none; }
+
+  .quiz-feedback {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    min-height: 28px;
+    color: var(--gold);
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .home-grid { grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 14px 32px; }
+    .card-btn { min-height: 160px; padding: 20px 12px; }
+    .card-icon { font-size: 40px; }
+    .card-title { font-size: 15px; }
+    .reel { width: 66px; height: 88px; }
+    .reel-inner { font-size: 52px; }
+    .timer-display { font-size: 76px; }
+    .wheel-container, #wheel-canvas { width: 280px; height: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- EXPLODE OVERLAY -->
+<div class="explode-overlay" id="explode">
+  <div class="explode-emoji">💥</div>
+  <div class="explode-text">ระเบิด!!!</div>
+  <div style="font-size:18px;color:#fff;font-weight:700;">หมดเวลาแล้ว!</div>
+  <button class="fire-btn" onclick="closeExplode()" style="margin-top:10px;">ตกลง</button>
+</div>
+
+<!-- ========== HOME ========== -->
+<div class="page active" id="home">
+  <div class="site-header">
+    <img src="ChatGPT_Image_Jun_11__2026__09_53_19_PM.png" class="logo-img" alt="คณิตคิดจนระเบิด" onerror="this.style.display='none';document.getElementById('fallback-title').style.display='block'">
+    <div id="fallback-title" style="display:none;font-size:28px;font-weight:900;color:var(--gold);text-shadow:0 0 20px rgba(255,184,0,0.6);">💣 คณิตคิดจนระเบิด</div>
+  </div>
+  <div class="home-grid">
+    <button class="card-btn" onclick="goTo('slot-page')">
+      <div class="card-icon">🎰</div>
+      <div class="card-title">สุ่มเลข<br>สามหลัก</div>
+      <div class="card-sub">สุ่มก่อนเริ่มเล่น</div>
+    </button>
+    <button class="card-btn" onclick="goTo('wheel-page')">
+      <div class="card-icon">🎡</div>
+      <div class="card-title">วงล้อสุ่ม</div>
+      <div class="card-sub">หมุนเลข 1-5</div>
+    </button>
+    <button class="card-btn" onclick="goTo('timer-page')">
+      <div class="card-icon">⏱️</div>
+      <div class="card-title">จับเวลา</div>
+      <div class="card-sub">นับถอยหลังระเบิด</div>
+    </button>
+    <button class="card-btn" onclick="goTo('quiz-page')">
+      <div class="card-icon">🧠</div>
+      <div class="card-title">คำถาม<br>ของคนเก่ง</div>
+      <div class="card-sub">คณิตศาสตร์</div>
+    </button>
+  </div>
+</div>
+
+<!-- ========== SLOT PAGE ========== -->
+<div class="page" id="slot-page">
+  <div class="site-header">
+    <img src="ChatGPT_Image_Jun_11__2026__09_53_19_PM.png" class="logo-img" alt="logo" style="width:160px;" onerror="this.style.display='none'">
+  </div>
+  <button class="back-btn" onclick="goTo('home')">← กลับ</button>
+  <div class="page-title">🎰 สุ่มเลขสามหลัก</div>
+  <div class="page-content">
+    <div class="slot-machine">
+      <div class="slot-label">⚡ กดสุ่ม เพื่อรับเลข ⚡</div>
+      <div class="slot-reels">
+        <div class="reel" id="r1"><span class="reel-inner" id="r1v">?</span></div>
+        <div class="slot-divider"></div>
+        <div class="reel" id="r2"><span class="reel-inner" id="r2v">?</span></div>
+        <div class="slot-divider"></div>
+        <div class="reel" id="r3"><span class="reel-inner" id="r3v">?</span></div>
+      </div>
+      <button class="fire-btn" id="spin-btn" onclick="spinSlot()">🔥 สุ่มเลย!</button>
+      <div class="result-display" id="slot-result">พร้อมสุ่มแล้ว...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== WHEEL PAGE ========== -->
+<div class="page" id="wheel-page">
+  <div class="site-header">
+    <img src="ChatGPT_Image_Jun_11__2026__09_53_19_PM.png" class="logo-img" alt="logo" style="width:160px;" onerror="this.style.display='none'">
+  </div>
+  <button class="back-btn" onclick="goTo('home')">← กลับ</button>
+  <div class="page-title">🎡 วงล้อสุ่ม</div>
+  <div class="page-content">
+    <div class="wheel-container">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheel-canvas" width="320" height="320"></canvas>
+    </div>
+    <div class="wheel-result" id="wheel-result">กดหมุนเพื่อสุ่มเลข 1-5</div>
+    <br>
+    <button class="fire-btn" id="wheel-btn" onclick="spinWheel()">🔥 หมุนเลย!</button>
+  </div>
+</div>
+
+<!-- ========== TIMER PAGE ========== -->
+<div class="page" id="timer-page">
+  <div class="site-header">
+    <img src="ChatGPT_Image_Jun_11__2026__09_53_19_PM.png" class="logo-img" alt="logo" style="width:160px;" onerror="this.style.display='none'">
+  </div>
+  <button class="back-btn" onclick="goTo('home'); stopTimer()">← กลับ</button>
+  <div class="page-title">⏱️ จับเวลา</div>
+  <div class="page-content">
+    <div class="timer-options" id="timer-opts">
+      <button class="timer-opt selected" data-min="1" onclick="selectTimer(1,this)">1 นาที</button>
+      <button class="timer-opt" data-min="2" onclick="selectTimer(2,this)">2 นาที</button>
+      <button class="timer-opt" data-min="3" onclick="selectTimer(3,this)">3 นาที</button>
+      <button class="timer-opt" data-min="4" onclick="selectTimer(4,this)">4 นาที</button>
+      <button class="timer-opt" data-min="5" onclick="selectTimer(5,this)">5 นาที</button>
+    </div>
+    <div class="bomb-timer">
+      <div class="bomb-emoji">💣</div>
+      <div class="timer-display" id="timer-display">01:00</div>
+    </div>
+    <div class="timer-btns">
+      <button class="timer-ctrl go" id="start-btn" onclick="startTimer()">▶ เริ่ม</button>
+      <button class="timer-ctrl" onclick="pauseTimer()">⏸ หยุด</button>
+      <button class="timer-ctrl" onclick="resetTimer()">↺ รีเซ็ต</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== QUIZ PAGE ========== -->
+<div class="page" id="quiz-page">
+  <div class="site-header">
+    <img src="ChatGPT_Image_Jun_11__2026__09_53_19_PM.png" class="logo-img" alt="logo" style="width:160px;" onerror="this.style.display='none'">
+  </div>
+  <button class="back-btn" onclick="goTo('home')">← กลับ</button>
+  <div class="page-title">🧠 คำถามของคนเก่ง</div>
+  <div class="page-content">
+    <div class="quiz-box">
+      <div class="quiz-level">
+        <button class="level-btn active" onclick="setLevel('easy',this)">ง่าย</button>
+        <button class="level-btn" onclick="setLevel('medium',this)">กลาง</button>
+        <button class="level-btn" onclick="setLevel('hard',this)">ยาก</button>
+      </div>
+      <div class="quiz-question" id="quiz-q">กดปุ่มด้านล่างเพื่อเริ่มทำโจทย์! 🎯</div>
+      <div class="quiz-options" id="quiz-opts">
+        <button class="quiz-opt" onclick="checkAns(this)">-</button>
+        <button class="quiz-opt" onclick="checkAns(this)">-</button>
+        <button class="quiz-opt" onclick="checkAns(this)">-</button>
+        <button class="quiz-opt" onclick="checkAns(this)">-</button>
+      </div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+      <div class="quiz-score" id="quiz-score">คะแนน: 0</div>
+      <br>
+      <button class="fire-btn" onclick="nextQuestion()" style="width:100%;">🔥 โจทย์ถัดไป</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== NAVIGATION =====
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 'wheel-page') drawWheel(0);
+}
+
+// ===== SLOT MACHINE =====
+let slotSpinning = false;
+function spinSlot() {
+  if (slotSpinning) return;
+  slotSpinning = true;
+  const btn = document.getElementById('spin-btn');
+  btn.disabled = true;
+  document.getElementById('slot-result').textContent = '';
+  document.getElementById('slot-result').classList.remove('show');
+
+  const reels = [
+    { el: document.getElementById('r1'), val: document.getElementById('r1v') },
+    { el: document.getElementById('r2'), val: document.getElementById('r2v') },
+    { el: document.getElementById('r3'), val: document.getElementById('r3v') },
+  ];
+
+  const finals = [
+    Math.floor(Math.random()*10),
+    Math.floor(Math.random()*10),
+    Math.floor(Math.random()*10),
+  ];
+
+  reels.forEach(r => r.el.classList.add('spinning'));
+
+  reels.forEach((r, i) => {
+    setTimeout(() => {
+      r.el.classList.remove('spinning');
+      r.val.textContent = finals[i];
+      if (i === 2) {
+        const num = finals.join('');
+        const result = document.getElementById('slot-result');
+        result.textContent = `🎯 เลขของคุณคือ: ${num}`;
+        result.classList.add('show');
+        btn.disabled = false;
+        slotSpinning = false;
+      }
+    }, 800 + i * 400);
+  });
+}
+
+// ===== WHEEL =====
+const WHEEL_COLORS = ['#FF4500','#FFB800','#1a6b2e','#0d3fa6','#7b1fa2'];
+const WHEEL_LABELS = ['1','2','3','4','5'];
+let wheelAngle = 0;
+let wheelSpinning = false;
+
+function drawWheel(angle) {
+  const canvas = document.getElementById('wheel-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 160, cy = 160, r = 148;
+  const slices = 5;
+  const arc = (2 * Math.PI) / slices;
+  ctx.clearRect(0, 0, 320, 320);
+
+  for (let i = 0; i < slices; i++) {
+    const start = angle + i * arc;
+    const end = start + arc;
+    // slice
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = WHEEL_COLORS[i];
+    ctx.fill();
+    ctx.strokeStyle = '#0a0a0a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + arc / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 52px Bebas Neue, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur = 6;
+    ctx.fillText(WHEEL_LABELS[i], r - 18, 18);
+    ctx.restore();
+  }
+
+  // center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fill();
+  ctx.strokeStyle = '#FFB800';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // center bomb emoji
+  ctx.font = '24px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('💣', cx, cy);
+}
+
+function spinWheel() {
+  if (wheelSpinning) return;
+  wheelSpinning = true;
+  const btn = document.getElementById('wheel-btn');
+  btn.disabled = true;
+  document.getElementById('wheel-result').textContent = '🔥 กำลังหมุน...';
+
+  const spinAmount = (Math.random() * 4 + 5) * Math.PI * 2; // 5-9 full rotations
+  const duration = 3500;
+  const start = performance.now();
+  const startAngle = wheelAngle;
+
+  function animate(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    wheelAngle = startAngle + spinAmount * ease;
+    drawWheel(wheelAngle);
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      // determine result: pointer at top (angle -PI/2 from center)
+      const slices = 5;
+      const arc = (2 * Math.PI) / slices;
+      const normalised = (((-wheelAngle - Math.PI / 2) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const idx = Math.floor(normalised / arc) % slices;
+      const result = WHEEL_LABELS[(slices - 1 - idx) % slices];
+      document.getElementById('wheel-result').textContent = `🎯 ได้เลข: ${result}`;
+      btn.disabled = false;
+      wheelSpinning = false;
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+// ===== TIMER =====
+let timerSeconds = 60;
+let timerInterval = null;
+let timerSelected = 1;
+let timerRunning = false;
+
+function selectTimer(min, btn) {
+  if (timerRunning) return;
+  timerSelected = min;
+  timerSeconds = min * 60;
+  document.querySelectorAll('.timer-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('danger', timerSeconds <= 10 && timerRunning);
+}
+
+function startTimer() {
+  if (timerInterval) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerDisplay();
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+      document.getElementById('explode').classList.add('show');
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; timerRunning = false; }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerRunning = false;
+  timerSeconds = timerSelected * 60;
+  const el = document.getElementById('timer-display');
+  el.classList.remove('danger');
+  updateTimerDisplay();
+}
+
+function stopTimer() { clearInterval(timerInterval); timerInterval = null; timerRunning = false; }
+function closeExplode() {
+  document.getElementById('explode').classList.remove('show');
+  resetTimer();
+}
+
+// ===== QUIZ =====
+let quizScore = 0;
+let quizLevel = 'easy';
+let correctAns = 0;
+let answered = false;
+
+const questions = {
+  easy: [
+    { q: '7 × 8 = ?', a: 56, wrong: [48, 63, 54] },
+    { q: '15 + 27 = ?', a: 42, wrong: [40, 44, 38] },
+    { q: '100 ÷ 4 = ?', a: 25, wrong: [20, 30, 24] },
+    { q: '9 × 9 = ?', a: 81, wrong: [72, 90, 78] },
+    { q: '144 ÷ 12 = ?', a: 12, wrong: [10, 14, 11] },
+    { q: '36 + 48 = ?', a: 84, wrong: [82, 86, 80] },
+    { q: '50 - 17 = ?', a: 33, wrong: [30, 37, 35] },
+    { q: 'เลขใดหารด้วย 6 ลงตัว?', a: 42, wrong: [44, 46, 50] },
+    { q: '3² + 4² = ?', a: 25, wrong: [20, 30, 14] },
+    { q: 'ครึ่งหนึ่งของ 84 คือ?', a: 42, wrong: [40, 44, 46] },
+  ],
+  medium: [
+    { q: '12 × 15 = ?', a: 180, wrong: [160, 175, 200] },
+    { q: '√196 = ?', a: 14, wrong: [12, 16, 13] },
+    { q: '2⁵ = ?', a: 32, wrong: [25, 28, 36] },
+    { q: '45% ของ 200 คือ?', a: 90, wrong: [80, 85, 95] },
+    { q: 'ถ้า x + 12 = 29 แล้ว x = ?', a: 17, wrong: [14, 19, 16] },
+    { q: '(3 + 5) × 7 = ?', a: 56, wrong: [50, 61, 42] },
+    { q: '1/4 + 3/8 = ?', a: '5/8', wrong: ['1/2', '3/4', '7/8'] },
+    { q: 'พื้นที่วงกลม r=7 (≈ π=22/7)?', a: 154, wrong: [144, 164, 132] },
+    { q: '15% ของ 320 คือ?', a: 48, wrong: [42, 52, 64] },
+    { q: 'ลำดับ 2,4,8,16,__ คือ?', a: 32, wrong: [20, 24, 28] },
+  ],
+  hard: [
+    { q: 'ถ้า 2x - 5 = 11 แล้ว x = ?', a: 8, wrong: [6, 9, 7] },
+    { q: 'log₂(64) = ?', a: 6, wrong: [4, 8, 5] },
+    { q: 'ผลรวม 1+2+...+20 = ?', a: 210, wrong: [190, 200, 220] },
+    { q: 'sin(30°) = ?', a: '1/2', wrong: ['√2/2', '√3/2', '1'] },
+    { q: 'ค.ร.น. ของ 12 และ 18 คือ?', a: 36, wrong: [24, 48, 72] },
+    { q: 'ห.ร.ม. ของ 48 และ 36 คือ?', a: 12, wrong: [6, 8, 18] },
+    { q: '3³ - 2⁴ = ?', a: 11, wrong: [9, 13, 7] },
+    { q: 'จำนวนเฉพาะระหว่าง 20-30 มีกี่ตัว?', a: 2, wrong: [1, 3, 4] },
+    { q: 'ถ้า y = 3x + 2 เมื่อ x=4 แล้ว y = ?', a: 14, wrong: [12, 16, 10] },
+    { q: 'ส่วนกลับของ 0.25 คือ?', a: 4, wrong: [2, 5, 0.4] },
+  ]
+};
+
+function setLevel(level, btn) {
+  quizLevel = level;
+  quizScore = 0;
+  document.getElementById('quiz-score').textContent = 'คะแนน: 0';
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  nextQuestion();
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function nextQuestion() {
+  answered = false;
+  const pool = questions[quizLevel];
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  correctAns = q.a;
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('quiz-fb').textContent = '';
+
+  const opts = shuffle([String(q.a), ...q.wrong.map(String)]);
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach((btn, i) => {
+    btn.textContent = opts[i];
+    btn.className = 'quiz-opt';
+    btn.disabled = false;
+  });
+}
+
+function checkAns(btn) {
+  if (answered) return;
+  answered = true;
+  const btns = document.querySelectorAll('.quiz-opt');
+  if (btn.textContent == String(correctAns)) {
+    btn.classList.add('correct');
+    quizScore++;
+    document.getElementById('quiz-fb').textContent = '✅ ถูกต้อง! เก่งมาก!';
+    document.getElementById('quiz-fb').style.color = '#00ff6a';
+  } else {
+    btn.classList.add('wrong');
+    btns.forEach(b => { if (b.textContent == String(correctAns)) b.classList.add('correct'); });
+    document.getElementById('quiz-fb').textContent = `❌ ผิด! คำตอบที่ถูกคือ ${correctAns}`;
+    document.getElementById('quiz-fb').style.color = '#ff6060';
+  }
+  btns.forEach(b => b.disabled = true);
+  document.getElementById('quiz-score').textContent = `คะแนน: ${quizScore}`;
+}
+
+// Init
+drawWheel(0);
+updateTimerDisplay();
+nextQuestion();
+</script>
+</body>
+</html>
